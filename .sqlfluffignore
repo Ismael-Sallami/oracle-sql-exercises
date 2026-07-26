@@ -1,0 +1,5 @@
+# These two are SQL*Plus client commands (DESCRIBE), not SQL, so no SQL parser
+# will read them. They are scratch files kept because they were delivered.
+# See "Known limitations" in the README.
+src/workbook/scratch-template.sql
+src/workbook/scratch-first-table.sql

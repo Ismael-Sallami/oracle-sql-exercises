@@ -1,0 +1,21 @@
+# Oracle client and tooling
+*.log
+sqlnet.log
+tnsnames.ora
+wallet/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+# The scripts are delivered coursework: parsing is enforced, layout is not.
+# Reformatting a submission to please a linter would misrepresent it.
+[sqlfluff]
+dialect = oracle
+exclude_rules = layout, capitalisation, aliasing, references.keywords
