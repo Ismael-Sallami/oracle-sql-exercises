@@ -10,11 +10,11 @@ SQL_FILES = $(shell grep -hv '^#' .sqlfluffignore | sed '/^$$/d' > /tmp/.sqlign;
             find src -name '*.sql' | grep -vxFf /tmp/.sqlign)
 DB_CONTAINER = oracle-sql-exercises
 
-.PHONY: all check parse lint run db-up db-down clean
+.PHONY: all check parse lint extract diff-check run db-up db-down clean
 
 all: check
 
-check: parse
+check: parse diff-check
 
 # Every script must parse as Oracle SQL.
 parse:
@@ -27,6 +27,15 @@ parse:
 # Style rules. Reported, not enforced: see .sqlfluff.
 lint:
 	-sqlfluff lint --dialect oracle src
+
+# Regenerate src/exercises from the course notes.
+extract:
+	python3 tools/extract-from-notes.py notes/ApuntesFBD.md src/exercises
+
+# Fail if the committed chapters differ from what the extractor produces, so
+# the notes and the SQL cannot drift apart.
+diff-check: extract
+	git diff --exit-code -- src/exercises
 
 # Create the schema, load the data and execute all twenty queries.
 run:

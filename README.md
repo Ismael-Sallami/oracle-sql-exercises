@@ -1,12 +1,13 @@
 # oracle-sql-exercises
 
 ![oracle](https://img.shields.io/badge/oracle-23ai%20free-F80000)
-![sql](https://img.shields.io/badge/sql-588%20lines-336791)
+![sql](https://img.shields.io/badge/sql-919%20statements-336791)
 [![build](https://img.shields.io/github/actions/workflow/status/Ismael-Sallami/oracle-sql-exercises/ci.yml?branch=main&logo=github&label=build)](https://github.com/Ismael-Sallami/oracle-sql-exercises/actions/workflows/ci.yml)
 ![license](https://img.shields.io/badge/license-MIT-4c1)
 
-A basketball league database in Oracle: schema, seed data and twenty query exercises. CI
-creates the tables, loads the rows and runs every query against a real Oracle instance.
+A basketball league database in Oracle, plus the full set of SQL exercises from the course:
+schema, seed data, twenty delivered queries and 136 more pulled out of the chapter notes. CI
+creates the tables, loads the rows and runs every delivered query against a real Oracle.
 
 ## Context
 
@@ -73,10 +74,21 @@ everything.
 first need the set of all possible ones, which is not in any table. A CTE builds the cross
 product of teams against themselves, and `NOT EXISTS` subtracts the matches already played.
 
+**Most of the course SQL was trapped in a document.** The chapter notes hold 136 fenced
+`sql` blocks: the whole syllabus, from `CREATE TABLE` to `GRANT`. As Markdown none of it
+could be parsed or run. `tools/extract-from-notes.py` writes it out as one file per chapter,
+keeping each block's heading and exercise number so a statement can be traced back.
+
+Grouping by chapter rather than by block matters: the median block is three lines, so a file
+per block would be 136 fragments. Seven blocks document the grammar rather than run —
+`UPDATE t SET a = v [WHERE <cond>];` — and are written out commented, so the chapter still
+parses as SQL.
+
 **CI runs the SQL, it does not just read it.** A parser accepts a query against a column
 that does not exist. The `run` job starts `gvenzl/oracle-free`, executes the schema, commits
 the seed data, checks the row counts and then runs all twenty queries. If a join condition
-is wrong, the build fails.
+is wrong, the build fails. A second check regenerates `src/exercises/` and fails if it no
+longer matches the notes.
 
 ## Layout
 
@@ -84,9 +96,21 @@ is wrong, the build fails.
 src/01-schema.sql       4 tables with named constraints
 src/02-seed.sql         4 teams, 20 players, 10 matches, 11 fouls
 src/03-queries.sql      20 query exercises with their statements
+src/exercises/          136 blocks from the course notes, one file per chapter
 src/workbook/           earlier chapter work, on an older version of the schema
-tools/                  the runner used by CI
+notes/ApuntesFBD.md     the write-up src/exercises is generated from
+tools/                  the extractor and the runner used by CI
 ```
+
+`src/exercises/` covers the whole course, chapter by chapter:
+
+| File | Blocks | Topic |
+| --- | --- | --- |
+| `chapter-1-schema-definition.sql` | 1 | `CREATE TABLE`, data types |
+| `chapter-2-data-maintenance.sql` | 15 | `INSERT`, `UPDATE`, `DELETE`, dates |
+| `chapter-3-queries.sql` | 109 | joins, aggregation, subqueries, set operators |
+| `chapter-4-views.sql` | 7 | the external level: views |
+| `chapter-5-catalogue-and-privileges.sql` | 4 | the catalogue, `GRANT` and `REVOKE` |
 
 `src/01-schema.sql` → `02` → `03` is a pipeline: run them in order.
 
@@ -109,7 +133,10 @@ pip install oracledb sqlfluff
 ## Build and run
 
 ```bash
+make check       # parse plus drift check, what CI runs
 make parse       # every script parses as Oracle SQL
+make extract     # regenerate src/exercises from the notes
+make diff-check  # fail if the two have drifted apart
 make lint        # style rules, reported not enforced
 ```
 
@@ -126,7 +153,10 @@ container above.
 
 ## Results
 
-588 lines of SQL across six files. What the twenty queries exercise:
+**919 statements** across eleven files: the delivered pipeline, the five chapter files and
+the earlier workbook.
+
+What the twenty delivered queries exercise:
 
 | Technique | Times used |
 | --- | --- |
@@ -141,7 +171,15 @@ container above.
 | `NOT EXISTS` for universal quantification | 2 |
 
 The CI log prints the row count of each table after loading and of every query, so the
-output of a passing build shows the database actually populated.
+output of a passing build shows the database actually populated:
+
+```
+src/01-schema.sql: 4 statements
+src/02-seed.sql: 45 statements
+  Equipos     4 rows     Encuentros   10 rows
+  Jugadores  20 rows     Faltas       11 rows
+20 queries, all executed
+```
 
 ## What I learned
 
@@ -158,6 +196,9 @@ output of a passing build shows the database actually populated.
 - **Parsing is not testing.** `sqlfluff` was happy with a query that referenced a column I
   had renamed. Running it against a real Oracle caught it in a second, which is why CI now
   does that.
+- **Notes are not a place to keep code.** Four fifths of the SQL I wrote for this course sat
+  in a Markdown document where nothing could parse it, run it or check it. Pulling it out
+  was thirty lines of Python. Not doing it for a year was the mistake.
 
 ### Known limitations
 
@@ -167,6 +208,12 @@ output of a passing build shows the database actually populated.
 - **The queries are checked for execution, not for correctness.** CI proves each one runs
   and returns rows. Nothing asserts that the rows are the right ones — that would need
   expected result sets, which were never written.
+- **`src/exercises/` is parsed, not executed.** Those chapters query the example databases
+  used in the course notes — `plantilla`, `proveedor`, `pieza`, `ventas` — and no schema for
+  them survives. Only the basketball pipeline runs against Oracle.
+- **Seven blocks in `src/exercises/` are commented out.** They document SQL grammar
+  (`UPDATE t SET a = v [WHERE <cond>];`) rather than being runnable, and are marked
+  `syntax, not runnable`.
 - **`src/workbook/scratch-template.sql` and `scratch-first-table.sql` are not SQL.** They
   hold `DESCRIBE`, a SQL\*Plus client command, so no SQL parser reads them. They are listed
   in `.sqlfluffignore` and skipped by `make parse`. Nine lines of scratch, kept because

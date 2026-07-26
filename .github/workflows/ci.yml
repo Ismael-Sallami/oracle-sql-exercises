@@ -31,6 +31,9 @@ jobs:
       - name: Parse every script as Oracle SQL
         run: make parse
 
+      - name: The extracted chapters still match the notes
+        run: make diff-check
+
   run:
     runs-on: ubuntu-latest
 
