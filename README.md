@@ -1,7 +1,7 @@
 # oracle-sql-exercises
 
 ![oracle](https://img.shields.io/badge/oracle-23ai%20free-F80000)
-![sql](https://img.shields.io/badge/sql-919%20statements-336791)
+![sql](https://img.shields.io/badge/sql-920%20statements-336791)
 [![build](https://img.shields.io/github/actions/workflow/status/Ismael-Sallami/oracle-sql-exercises/ci.yml?branch=main&logo=github&label=build)](https://github.com/Ismael-Sallami/oracle-sql-exercises/actions/workflows/ci.yml)
 ![license](https://img.shields.io/badge/license-MIT-4c1)
 
@@ -153,7 +153,7 @@ container above.
 
 ## Results
 
-**919 statements** across eleven files: the delivered pipeline, the five chapter files and
+**920 statements** across eleven files: the delivered pipeline, the five chapter files and
 the earlier workbook.
 
 What the twenty delivered queries exercise:
